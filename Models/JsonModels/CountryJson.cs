@@ -1,6 +1,9 @@
 ﻿namespace TerraQuest.Models.JsonModels;
 
-public class CountryJson
+/// <summary>
+/// Определяет базовую структуру JSON-представления страны.
+/// </summary>
+public abstract class CountryJson
 {
     public string Name { get; set; }
     public string Capital { get; set; }

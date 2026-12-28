@@ -2,6 +2,9 @@
 
 namespace TerraQuest.Models;
 
+/// <summary>
+/// Географические регионы мира.
+/// </summary>
 public enum Region
 {
     [Description("Европа")] Europe,

@@ -2,6 +2,9 @@
 
 namespace TerraQuest.Models;
 
+/// <summary>
+/// Представляет интересный факт о стране.
+/// </summary>
 public class CountryFact
 {
     public int Id { get; set; }

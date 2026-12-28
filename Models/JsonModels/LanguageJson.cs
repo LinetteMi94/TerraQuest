@@ -1,6 +1,9 @@
 ﻿namespace TerraQuest.Models.JsonModels;
 
-public class LanguageJson
+/// <summary>
+/// Определяет базовую структуру JSON-представления языка.
+/// </summary>
+public abstract class LanguageJson
 {
     public string Name { get; set; }
     public int? SinceYear { get; set; }

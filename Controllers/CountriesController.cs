@@ -9,12 +9,19 @@ using TerraQuest.Models;
 
 namespace TerraQuest.Controllers;
 
+/// <summary>
+/// Предоставляет API-методы для получения и поиска информации о странах.
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 public class CountriesController(TerraQuestContext context) : ControllerBase
 {
+    /// <summary>
+    /// Получает список всех стран.
+    /// </summary>
+    /// <returns>Список стран.</returns>
     [HttpGet]
-    public IActionResult GetCountries()
+    public IActionResult GetAllCountries()
     {
         var countries = context.Countries
             .Include(x => x.InterestingFacts)
@@ -23,8 +30,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
         return Ok(countries);
     }
     
+    /// <summary>
+    /// Получает страну по её идентификатору.
+    /// </summary>
+    /// <param name="id">Идентификатор страны.</param>
+    /// <returns>Найденная страна или ответ с ошибкой, если страна не найдена.</returns>
     [HttpGet("{id}")]
-    public IActionResult GetCountry(int id)
+    public IActionResult GetCountryById(int id)
     {
         var country = context.Countries.Include(x => x.InterestingFacts)
             .Include(x => x.CountryLanguages)
@@ -37,8 +49,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
         return Ok(country);
     }
     
+    /// <summary>
+    /// Получает список стран указанного географического региона.
+    /// </summary>
+    /// <param name="region">Название географического региона.</param>
+    /// <returns>Список стран региона или ответ с ошибкой при некорректном названии региона.</returns>
     [HttpGet("region/{region}")]
-    public IActionResult GetCountryByRegion(string region)
+    public IActionResult GetCountriesByRegion(string region)
     {
         if (!TryParseRegion(region, out Region userRegion)) return NotFound();
         var countries = context.Countries.Where(x => x.Region == userRegion)
@@ -49,6 +66,11 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
         return Ok(countries);
     }
     
+    /// <summary>
+    /// Выполняет поиск стран по названию столицы.
+    /// </summary>
+    /// <param name="name">Название столицы или его часть.</param>
+    /// <returns>Список стран, соответствующих поисковому запросу.</returns>
     [HttpGet("capital")]
     public IActionResult SearchCountriesByCapital(string name)
     {
@@ -60,6 +82,11 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
         return Ok(countries);
     }
     
+    /// <summary>
+    /// Выполняет поиск стран по названию.
+    /// </summary>
+    /// <param name="name">Название страны или его часть.</param>
+    /// <returns>Список стран, соответствующих поисковому запросу.</returns>
     [HttpGet("search")]
     public IActionResult SearchCountries(string name)
     {
@@ -75,6 +102,12 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
         return Ok(countries);
     }
 
+    /// <summary>
+    /// Проверяет корректность названия региона и преобразует его в значение перечисления Region.
+    /// </summary>
+    /// <param name="region">Название региона для проверки.</param>
+    /// <param name="result">Результат преобразования в Region.</param>
+    /// <returns>true, если название региона распознано; иначе false.</returns>
     private bool TryParseRegion(string region, out Region result)
     {
         foreach (Region item in Enum.GetValues<Region>())

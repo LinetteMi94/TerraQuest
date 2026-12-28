@@ -1,5 +1,8 @@
 ﻿namespace TerraQuest.Models;
 
+/// <summary>
+/// Представляет страну и её основные географические и демографические характеристики.
+/// </summary>
 public class Country(
     int id,
     string name,

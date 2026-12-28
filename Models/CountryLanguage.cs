@@ -2,6 +2,9 @@
 
 namespace TerraQuest.Models;
 
+/// <summary>
+/// Представляет связь между страной и языком.
+/// </summary>
 public class CountryLanguage
 {
     public int Id { get; internal set; }

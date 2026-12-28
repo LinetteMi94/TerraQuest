@@ -5,11 +5,18 @@ using System.Text.Json;
 
 namespace TerraQuest.Data;
 
+/// <summary>
+/// Инициализирует базу данных начальными данными.
+/// </summary>
 public class DbInitializer
 {
     private int _lastCountryId;
     private int _lastLanguageId;
     
+    /// <summary>
+    /// Выполняет инициализацию базы данных.
+    /// </summary>
+    /// <param name="context">Контекст базы данных.</param>
     public void Initialize(TerraQuestContext context)
     {
         if (context.Countries.Any()) return;
@@ -17,6 +24,11 @@ public class DbInitializer
         context.SaveChanges();
     }
 
+    /// <summary>
+    /// Заполняет базу данных данными о странах и связанных с ними сущностях.
+    /// </summary>
+    /// <param name="context">Контекст базы данных.</param>
+    /// <param name="countriesJson">Список стран, загруженных из JSON-файла.</param>
     private void SeedData(TerraQuestContext context, List<CountryJson> countriesJson)
     {
         var counter = 1;
@@ -46,15 +58,19 @@ public class DbInitializer
         }
     }
     
+    /// <summary>
+    /// Находит язык в базе данных или создаёт новую запись, если язык отсутствует.
+    /// </summary>
+    /// <param name="context">Контекст базы данных.</param>
+    /// <param name="languageName">Название языка.</param>
+    /// <returns>Найденный или созданный язык.</returns>
     private Language GetOrCreateLanguage(TerraQuestContext context, string languageName)
     {
         Language? language = context.Languages.Local.FirstOrDefault(lang => lang.Name == languageName);
-        if (language == null) 
-        {
-            language = new Language(languageName);
-            language.Id = ++_lastLanguageId;
-            context.Languages.Add(language);
-        }
+        if (language != null) return language;
+        language = new Language(languageName);
+        language.Id = ++_lastLanguageId;
+        context.Languages.Add(language);
         return language;
     }
 }
