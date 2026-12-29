@@ -38,7 +38,8 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     [HttpGet("{id}")]
     public IActionResult GetCountryById(int id)
     {
-        var country = context.Countries.Include(x => x.InterestingFacts)
+        var country = context.Countries
+            .Include(x => x.InterestingFacts)
             .Include(x => x.CountryLanguages)
             .ThenInclude(x => x.Language)
             .FirstOrDefault(x => x.Id == id);
@@ -64,6 +65,42 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
             .ThenInclude(x => x.Language).ToList();
         if (!countries.Any()) return NotFound();
         return Ok(countries);
+    }
+    
+    /// <summary>
+    /// Получает список стран, в которых используется указанный язык.
+    /// </summary>
+    /// <param name="language">Название языка для поиска.</param>
+    /// <returns>Список стран, в которых используется указанный язык.</returns>
+    [HttpGet("language/{language}")]
+    public IActionResult GetCountriesByLanguage(string language)
+    {
+        var countries = context.Countries
+            .Where(country => country.CountryLanguages
+                .Any(cl => cl.Language.Name == language))
+            .Include(x => x.InterestingFacts)
+            .Include(x => x.CountryLanguages)
+            .ThenInclude(x => x.Language).ToList();
+        if (!countries.Any()) return NotFound();
+        return Ok(countries);
+    }
+    
+    /// <summary>
+    /// Получает количество стран, в которых используется указанный язык.
+    /// </summary>
+    /// <param name="language">Название языка для поиска.</param>
+    /// <returns>Количество стран, в которых используется указанный язык.</returns>
+    [HttpGet("language/{language}/count")]
+    public IActionResult GetCountryCountByLanguage(string language)
+    {
+        var count = context.Countries
+            .Where(country => country.CountryLanguages
+                .Any(cl => cl.Language.Name == language))
+            .Include(x => x.InterestingFacts)
+            .Include(x => x.CountryLanguages)
+            .ThenInclude(x => x.Language).Count();
+        if (count == 0) return NotFound();
+        return Ok(count);
     }
     
     /// <summary>
