@@ -20,6 +20,11 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
         .Include(x => x.InterestingFacts)
         .Include(x => x.CountryLanguages)
         .ThenInclude(x => x.Language).ToList();
+
+    private List<object> GetCountries()
+    {
+        return _countries.Select(x => new { Name = x.Name, Capital = x.Capital }).ToList<object>();
+    }
     
     /// <summary>
     /// Получает список всех стран.
@@ -28,7 +33,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     [HttpGet]
     public IActionResult GetAllCountries()
     {
-        return Ok(_countries);
+        var countries = _countries
+            .Select(x => new 
+                    { Name = x.Name, 
+                    Capital = x.Capital,
+                    Region = x.Region })
+            .ToList<object>();
+        return Ok(countries);
     }
     
     /// <summary>
@@ -52,7 +63,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     [HttpGet("population")]
     public IActionResult GetCountriesByPopulationRange(int min, int max)
     {
-        var countries = _countries.OrderBy(x => x.Population).ToList();
+        var countries = _countries.OrderBy(x => x.Population)
+            .Select(x => new 
+                { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region,
+                Population = x.Population })
+            .ToList<object>();
         if (!countries.Any()) return NotFound();
         return Ok(countries);
     }
@@ -65,7 +82,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     [HttpGet("largest")]
     public IActionResult GetLargestCountries(int count)
     {
-        var countries = _countries.OrderByDescending(x => x.Area).Take(count).ToList();
+        var countries = _countries.OrderByDescending(x => x.Area).Take(count)
+            .Select(x => new 
+                { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region,
+                Area = x.Area })
+            .ToList<object>();
         return Ok(countries);
     }
     
@@ -77,7 +100,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     [HttpGet("smallest")]
     public IActionResult GetSmallestCountries(int count)
     {
-        var countries = _countries.OrderBy(x => x.Area).Take(count).ToList();
+        var countries = _countries.OrderBy(x => x.Area).Take(count)
+            .Select(x => new 
+            { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region,
+                Area = x.Area })
+            .ToList<object>();
         return Ok(countries);
     }
     
@@ -89,7 +118,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     [HttpGet("most-populated")]
     public IActionResult GetMostPopulatedCountries(int count)
     {
-        var countries = _countries.OrderByDescending(x => x.Population).Take(count).ToList();
+        var countries = _countries.OrderByDescending(x => x.Population).Take(count)
+            .Select(x => new 
+                { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region,
+                Population = x.Population })
+            .ToList<object>();
         return Ok(countries);
     }
     
@@ -101,7 +136,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     [HttpGet("least-populated")]
     public IActionResult GetLeastPopulatedCountries(int count)
     {
-        var countries = _countries.OrderBy(x => x.Population).Take(count).ToList();
+        var countries = _countries.OrderBy(x => x.Population).Take(count)
+            .Select(x => new 
+            { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region,
+                Population = x.Population })
+            .ToList<object>();
         return Ok(countries);
     }
     
@@ -116,7 +157,13 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     public IActionResult GetCountriesByAreaRange(int min, int max)
     {
         var countries = _countries.Where(x => x.Area >= min && x.Area <= max)
-            .OrderBy(x => x.Area).ToList();
+            .OrderBy(x => x.Area)
+            .Select(x => new 
+            { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region,
+                Area = x.Area })
+            .ToList<object>();
         if (!countries.Any()) return NotFound();
         return Ok(countries);
     }
@@ -146,7 +193,11 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     public IActionResult GetCountriesByRegion(string region)
     {
         if (!TryParseRegion(region, out Region userRegion)) return NotFound();
-        var countries = _countries.Where(x => x.Region == userRegion).ToList();
+        var countries = _countries.Where(x => x.Region == userRegion)
+            .Select(x => new 
+                { Name = x.Name, 
+                Capital = x.Capital})
+            .ToList<object>();;
         if (!countries.Any()) return NotFound();
         return Ok(countries);
     }
@@ -174,7 +225,12 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     public IActionResult GetCountriesByLanguage(string language)
     {
         var countries = _countries
-            .Where(country => country.CountryLanguages.Any(cl => cl.Language.Name == language)).ToList();
+            .Where(country => country.CountryLanguages.Any(cl => cl.Language.Name == language))
+            .Select(x => new 
+                { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region})
+            .ToList<object>();
         if (!countries.Any()) return NotFound();
         return Ok(countries);
     }
@@ -187,7 +243,12 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     [HttpGet("currency/{currency}")]
     public IActionResult GetCountriesByCurrency(string currency)
     {
-        var countries = _countries.Where(country => country.Currency == currency).ToList();
+        var countries = _countries.Where(country => country.Currency == currency)
+            .Select(x => new 
+                { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region })
+            .ToList<object>();
         if (!countries.Any()) return NotFound();
         return Ok(countries);
     }
@@ -229,7 +290,12 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     public IActionResult SearchCountriesByCapital(string name)
     {
         var countries = _countries
-            .Where(x => x.Capital.Contains(name, StringComparison.OrdinalIgnoreCase)).ToList();
+            .Where(x => x.Capital.Contains(name, StringComparison.OrdinalIgnoreCase))
+            .Select(x => new 
+            { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region })
+            .ToList<object>();
         if (!countries.Any())
         {
             return NotFound();
@@ -246,7 +312,12 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     public IActionResult SearchCountries(string name)
     {
         var countries = _countries
-            .Where(x => x.Name.Contains(name, StringComparison.OrdinalIgnoreCase)).ToList();
+            .Where(x => x.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
+            .Select(x => new 
+            { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region })
+            .ToList<object>();
         if (!countries.Any())
         {
             return NotFound();
@@ -263,7 +334,12 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     public IActionResult GetCountriesByCapitalInitial(char letter)
     {
         var countries = _countries
-            .Where(x => x.Capital.ToUpper()[0] == char.ToUpper(letter)).ToList();
+            .Where(x => x.Capital.ToUpper()[0] == char.ToUpper(letter))
+            .Select(x => new 
+               { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region })
+            .ToList<object>();;
         if (!countries.Any())
         {
             return NotFound();
@@ -280,7 +356,12 @@ public class CountriesController(TerraQuestContext context) : ControllerBase
     public IActionResult GetCountriesByNameInitial(char letter)
     {
         var countries = _countries
-            .Where(x => x.Name.ToUpper()[0] == char.ToUpper(letter)).ToList();
+            .Where(x => x.Name.ToUpper()[0] == char.ToUpper(letter))
+            .Select(x => new 
+            { Name = x.Name, 
+                Capital = x.Capital,
+                Region = x.Region })
+            .ToList<object>();;
         if (!countries.Any())
         {
             return NotFound();
