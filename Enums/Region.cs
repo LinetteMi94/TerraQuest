@@ -13,5 +13,6 @@ public enum Region
     [Description("Австралия и Океания")] AustraliaAndOceania,
     [Description("Африка")] Africa,
     [Description("Азия")] Asia,
-    [Description("Антарктида")] Antarctica
+    [Description("Антарктида")] Antarctica,
+    [Description("Все регионы")] All
 }
