@@ -1,10 +1,12 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using TerraQuest.Data;
+using TerraQuest.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<TerraQuestContext>(options => options.UseSqlite("Data Source=TerraQuest.db"));
+builder.Services.AddScoped<QuizService>();
 
 // Add services to the container.
 builder.Services.AddControllers()

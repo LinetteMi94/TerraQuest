@@ -9,9 +9,6 @@ using TerraQuest.Models;
 
 namespace TerraQuest.Controllers;
 
-/// <summary>
-/// Предоставляет API-методы для получения и поиска информации о странах.
-/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 public class CountriesController(TerraQuestContext context) : ControllerBase
